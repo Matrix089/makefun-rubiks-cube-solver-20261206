@@ -1,4 +1,4 @@
-// Rubik's Cube solver entry for make.fun's rubiks-cube-solver-01-run-20261129.
+// Rubik's Cube solver entry for make.fun's rubiks-cube-solver-01-run-20261206.
 // An original Kociemba two-phase solver, written from scratch for this entry:
 //   phase 1 reaches the subgroup where every edge and corner is oriented and the
 //   four middle-slice edges sit in the middle slice; phase 2 finishes inside it.
@@ -7,6 +7,12 @@
 //   is fixed, so two runs produce byte-identical output.
 // Node 22, erasable TypeScript (plain JavaScript in a .ts file), Node built-ins
 // only, no network, no clock reads, no chmod, no writes outside /output/<id>/.
+//
+// Speed note (2026-12-07): the previous round's entry timed out in the final
+// grade (60 s wall) because the deepest phase-1 depth (12) burns most of the
+// nodes while almost never shortening the solution. This version caps phase 1
+// at depth 11 and tightens the node budgets, trading a few moves of solution
+// length for a large runtime safety margin on harder final sets.
 //
 // Coordinates (Kociemba's):
 //   twist 0..2186  corner orientations (7 corners base-3, the 8th implied)
@@ -462,7 +468,7 @@ function buildPruneMEdge(T) {
 // Fixed work budget, shared by all ten cubes: the search counts nodes, never
 // the wall clock, so the run is deterministic on any machine.
 let nodes = 0;
-const NODE_BUDGET = 800000000;
+const NODE_BUDGET = 200000000;
 let p2NodeLimit = Infinity;
 export function getNodes() { return nodes; }
 const DEBUG = process.env.MAKEFUN_DEBUG === '1';
@@ -577,7 +583,7 @@ function solveCube(facelets) {
   let bestLen = 99;
   const lb1 = p1Bound(t, f, s);
   const startNodes = nodes;
-  for (let d1 = lb1; d1 <= 12; d1++) {
+  for (let d1 = lb1; d1 <= 11; d1++) {
     const states = [];
     const cap = 15000;
     for (let fm = 0; fm < 18 && states.length < cap; fm++) {
@@ -630,7 +636,7 @@ function solveCube(facelets) {
     dbg('cube d1=%d states=%d bestLen=%d nodes=%d', d1, states.length, bestLen, nodes - startNodes);
     if (bestLen <= 17) break;
     if (nodes > NODE_BUDGET) break;
-    if (nodes - startNodes > 80000000) break;
+    if (nodes - startNodes > 20000000) break;
   }
   if (!best) {
     // Fallback: any phase-1 solution at depth 12, phase 2 up to 18 moves, so

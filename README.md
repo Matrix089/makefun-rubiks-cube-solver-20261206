@@ -38,9 +38,15 @@ Node 22, no dependencies, no network, no clock reads.
 
 ## Practice result
 
-On the kit's practice set the solver scores **644,244 / 1,000,000**
+On the kit's practice set the solver scores **632,291 / 1,000,000**
 (the house baseline scores 585,405), solving all ten cubes in about
-10 seconds of the 60-second budget and under 200 MB of the 512 MB limit.
+2.4 seconds of the 60-second budget and under 200 MB of the 512 MB limit.
+
+This is the fast variant: phase 1 is capped at depth 11 and the node
+budgets are tightened (200M total, 20M per cube), after the previous
+round's entry timed out in the final grade. The unrestricted version
+scored 644,244 in 9.6 s on the same practice set; the faster one trades
+about 12,000 points for a 4× runtime safety margin.
 
 ## License
 
